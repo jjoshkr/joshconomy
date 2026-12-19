@@ -10,6 +10,8 @@
   .vx-lede b { font-weight: var(--cds-font-weight-medium); }
   .vx-asof { margin: var(--cds-gap-xs) 0 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
 
+  .vx-filters { display: flex; align-items: center; gap: var(--cds-gap-sm); flex-wrap: wrap;
+                color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
   .vx-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--cds-gap-md); }
   .vx-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius);
              padding: var(--cds-pad-lg); min-width: 0; }
@@ -77,8 +79,10 @@
     <h1 class="vx-title" id="title">VIX 분포와 기간구조</h1>
     <p class="vx-lede" id="takeaway">
       현재 VIX는 <b data-draw="s-vix" data-source="stats" data-field="vix" data-row="0">—</b>로,
-      1990년 이후 거래일의 <b><span data-draw="s-vix_pct" data-source="stats" data-field="vix_pct" data-row="0">—</span>%</b>가
-      이 수준 이하였습니다. 기간구조는
+      <span data-draw="s-from" data-source="stats" data-field="from" data-row="0">—</span> 이후 거래일의
+      <b><span data-draw="s-vix_pct" data-source="stats" data-field="vix_pct" data-row="0">—</span>%</b>가
+      이 수준 이하였습니다. 같은 기간의 68백분위는
+      <b data-draw="s-p68" data-source="stats" data-field="p68" data-row="0">—</b>입니다. 기간구조는
       <b data-draw="s-state" data-source="stats" data-field="state" data-row="0">—</b> 상태이며(VIX÷VIX3M
       <b data-draw="s-ratio" data-source="stats" data-field="ratio" data-row="0">—</b>),
       백워데이션이 나타날 확률은 역사적으로
@@ -88,6 +92,20 @@
     </p>
     <p class="vx-asof">기준일 <span data-draw="s-asof" data-source="stats" data-field="asof" data-row="0">—</span> 종가 · 출처 CBOE</p>
   </header>
+
+  <div class="vx-filters" id="filters">
+    <label for="vx-window">기준 기간</label>
+    <select class="dash-select" id="vx-window">
+      <option value="all">전체 (1990년~)</option>
+      <option value="y20">최근 20년</option>
+      <option value="s2009">VIX3M 시작 이후 (2009-09~)</option>
+      <option value="y10">최근 10년</option>
+      <option value="y5">최근 5년</option>
+      <option value="y3">최근 3년</option>
+      <option value="y1">최근 1년</option>
+    </select>
+    <span>백분위, 분포, 확률을 모두 이 기간으로 다시 계산합니다.</span>
+  </div>
 
   <section class="vx-tiles" id="tiles">
     <div class="vx-card" id="tile-vix" data-embeddable>
@@ -109,7 +127,7 @@
     <div class="vx-card" id="tile-back-hist" data-embeddable>
       <p class="vx-tile-label">백워데이션 확률 · 역사적</p>
       <p class="vx-tile-value"><span data-draw="s-back_hist" data-source="stats" data-field="back_hist" data-row="0">—</span><small>%</small></p>
-      <p class="vx-tile-sub">2009-09-18 이후 <b data-draw="s-n_ts" data-source="stats" data-field="n_ts" data-row="0">—</b>거래일 중
+      <p class="vx-tile-sub"><span data-draw="s-ts_from" data-source="stats" data-field="ts_from" data-row="0">—</span> 이후 <b data-draw="s-n_ts" data-source="stats" data-field="n_ts" data-row="0">—</b>거래일 중
         <b data-draw="s-back_days" data-source="stats" data-field="back_days" data-row="0">—</b>일.
         콘탱고는 <b><span data-draw="s-cont_hist" data-source="stats" data-field="cont_hist" data-row="0">—</span>%</b></p>
     </div>
@@ -124,13 +142,28 @@
 
   <section class="vx-card" id="chart-vix-history" data-embeddable>
     <h2 class="vx-h">VIX 전체 추이와 백분위 기준선</h2>
-    <p class="vx-desc">1990년 이후 일별 종가(로그 눈금). 점선은 전체 기간 기준 백분위이고, 아래 띠는 VIX가 VIX3M보다 높았던 백워데이션 구간입니다.</p>
+    <p class="vx-desc">선택한 기간의 일별 종가(로그 눈금). 점선은 그 기간 기준 백분위이고, 아래 띠는 VIX가 VIX3M보다 높았던 백워데이션 구간입니다.</p>
     <ul class="vx-legend">
       <li><span class="vx-key-line"></span>VIX 종가</li>
-      <li><span class="vx-key-dash"></span>백분위 기준선 (P10–P99)</li>
-      <li><span class="vx-key-box vx-k1"></span>백워데이션이었던 날 (2009-09 이후)</li>
+      <li><span class="vx-key-dash"></span>백분위 기준선 (P10–P99, 68백분위 포함)</li>
+      <li><span class="vx-key-box vx-k1"></span>백워데이션이었던 날 (VIX3M 자료가 있는 2009-09 이후)</li>
     </ul>
     <div class="vx-chart vx-h-ts dash-skeleton" data-draw="chart-history" data-source="vix_daily vix_percentiles"></div>
+  </section>
+
+  <section class="vx-card" id="table-p68" data-embeddable>
+    <h2 class="vx-h">기준 기간에 따라 달라지는 68백분위</h2>
+    <p class="vx-desc">같은 VIX 종가라도 어느 기간을 모집단으로 잡느냐에 따라 68백분위 값과 현재 VIX의 백분위가 달라집니다. 강조된 행이 지금 선택한 기간입니다.</p>
+    <div class="vx-tablewrap">
+      <table class="vx-table" data-source="p68_by_window" data-row-key="window">
+        <thead><tr>
+          <th data-field="window">기준 기간</th><th data-field="from">시작일</th><th data-field="days">거래일</th>
+          <th data-field="p50">중앙값 (P50)</th><th data-field="p68">68백분위</th>
+          <th data-field="p68_logn">로그정규 68백분위</th><th data-field="now_pct">현재 VIX의 백분위 %</th>
+        </tr></thead>
+        <tbody data-draw="rows-p68"></tbody>
+      </table>
+    </div>
   </section>
 
   <div class="vx-row">
@@ -162,7 +195,7 @@
   <div class="vx-row">
     <section class="vx-card" id="chart-ratio-dist" data-embeddable>
       <h2 class="vx-h">기간구조 분포: 콘탱고와 백워데이션</h2>
-      <p class="vx-desc">VIX÷VIX3M 비율 0.02 구간별 거래일 비율(2009-09 이후). 1.00의 왼쪽이 콘탱고, 오른쪽이 백워데이션입니다.</p>
+      <p class="vx-desc">선택한 기간 중 VIX3M 자료가 있는 날의 VIX÷VIX3M 비율 0.02 구간별 거래일 비율. 1.00의 왼쪽이 콘탱고, 오른쪽이 백워데이션입니다.</p>
       <ul class="vx-legend">
         <li><span class="vx-key-box"></span>콘탱고 (VIX &lt; VIX3M)</li>
         <li><span class="vx-key-box vx-k1"></span>백워데이션 (VIX &gt; VIX3M)</li>
@@ -188,12 +221,12 @@
   <div class="vx-row">
     <section class="vx-card" id="chart-back-by-level" data-embeddable>
       <h2 class="vx-h">VIX 수준별 백워데이션 확률</h2>
-      <p class="vx-desc">VIX가 각 백분위 구간에 있던 날 가운데 백워데이션이었던 날의 비율(2009-09 이후).</p>
+      <p class="vx-desc">VIX가 각 백분위 구간에 있던 날 가운데 백워데이션이었던 날의 비율(선택한 기간, VIX3M 자료가 있는 날).</p>
       <div class="vx-chart vx-h-bars dash-skeleton" data-draw="chart-buckets" data-source="back_by_level"></div>
     </section>
     <section class="vx-card" id="table-exceed" data-embeddable>
       <h2 class="vx-h">VIX가 이 수준 이상일 확률</h2>
-      <p class="vx-desc">1990년 이후 실제 빈도와 분포 가정별 확률(%). 정규분포는 30 이상의 급등을 크게 과소평가합니다.</p>
+      <p class="vx-desc">선택한 기간의 실제 빈도와 분포 가정별 확률(%). 정규분포는 30 이상의 급등을 크게 과소평가합니다.</p>
       <div class="vx-tablewrap">
         <table class="vx-table" data-source="vix_exceed" data-row-key="level">
           <thead><tr>
@@ -210,7 +243,7 @@
     <summary>계산 방법과 주의할 점</summary>
     <ul>
       <li>콘탱고·백워데이션은 VIX 선물 가격이 아니라 CBOE 지수인 VIX(30일)와 VIX3M(93일)의 종가 비율로 판정했습니다. 선물 기간구조와 대체로 같은 방향이지만 같은 값은 아닙니다.</li>
-      <li>역사적 확률은 해당 조건을 만족한 거래일 수를 전체 거래일 수로 나눈 값입니다. VIX는 1990-01-02부터, 기간구조는 VIX3M 자료가 시작되는 2009-09-18부터 셉니다.</li>
+      <li>역사적 확률은 해당 조건을 만족한 거래일 수를 전체 거래일 수로 나눈 값입니다. VIX는 선택한 기준 기간 전체를, 기간구조는 그중 VIX3M 자료가 있는 2009-09-18 이후만 셉니다. 최근 N년은 마지막 종가일에서 N년 전 같은 날짜부터입니다.</li>
       <li>정규분포 확률은 표본 평균과 표준편차를 그대로 넣은 정규분포의 누적확률입니다. 로그정규는 VIX의 자연로그에 같은 방법을 적용했습니다.</li>
       <li>변동성은 며칠씩 같은 상태가 이어지는 성질이 강해서, 여기의 확률은 내일의 예측이 아니라 장기간에 걸친 빈도로 읽어야 합니다.</li>
     </ul>
@@ -239,14 +272,25 @@
     return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
   };
   const round = (v, n) => +(+v).toFixed(n);
+  const WINDOWS = [
+    { id: 'all', label: '전체 (1990년~)' }, { id: 'y20', label: '최근 20년', years: 20 },
+    { id: 's2009', label: 'VIX3M 시작 이후', from: '2009-09-18' }, { id: 'y10', label: '최근 10년', years: 10 },
+    { id: 'y5', label: '최근 5년', years: 5 }, { id: 'y3', label: '최근 3년', years: 3 }, { id: 'y1', label: '최근 1년', years: 1 },
+  ];
   const cache = new WeakMap();
-  // CSV 행(문자열)을 숫자로 바꾸고 분포 요약을 한 번만 계산해 둔다.
-  const prep = (rows) => {
-    if (cache.has(rows)) return cache.get(rows);
-    const days = rows.map((r) => {
+  // CSV 행(문자열)을 숫자로 바꾸고, 기준 기간(win)으로 자른 뒤 분포 요약을 한 번만 계산해 둔다.
+  const prep = (rows, win) => {
+    const w = WINDOWS.find((x) => x.id === win) || WINDOWS[0];
+    if (!cache.has(rows)) cache.set(rows, {});
+    const byWin = cache.get(rows);
+    if (byWin[w.id]) return byWin[w.id];
+    const all = rows.map((r) => {
       const vix = +r.vix, vix3m = r.vix3m == null || r.vix3m === '' ? null : +r.vix3m;
       return { date: r.date, t: new Date(r.date + 'T00:00:00Z'), vix, vix3m, ratio: vix3m ? vix / vix3m : null };
     }).filter((d) => d.vix > 0);
+    const end = all.length ? all[all.length - 1].date : '';
+    const cut = w.from || (w.years ? (+end.slice(0, 4) - w.years) + end.slice(4) : '');
+    const days = all.filter((d) => d.date >= cut);
     const vix = days.map((d) => d.vix), sorted = vix.slice().sort(d3.ascending);
     const logs = vix.map(Math.log);
     const ts = days.filter((d) => d.ratio != null);
@@ -257,19 +301,20 @@
       rmean: d3.mean(ratios), rsd: d3.deviation(ratios),
       share: (arr, v) => d3.bisectRight(arr, v) / arr.length, // v 이하였던 비율
     };
-    cache.set(rows, out);
+    byWin[w.id] = out;
     return out;
   };
-  const PCTS = [1, 5, 10, 25, 50, 75, 90, 95, 99];
-  window.vx = { erf, normCdf, normPdf, normInv, round, prep, PCTS };
+  const PCTS = [1, 5, 10, 25, 50, 68, 75, 90, 95, 99];
+  const win = () => dash.params().window || 'all';
+  window.vx = { erf, normCdf, normPdf, normInv, round, prep, PCTS, WINDOWS, win };
 
   // ───── 계산값 ─────
   dash.calc('stats', {
     inputs: ['vix_daily'],
     title: '현재 위치와 백워데이션 확률',
-    description: '최근 종가의 역사적·정규분포 백분위와, VIX÷VIX3M 이 1을 넘을 확률.',
+    description: '선택한 기준 기간에서 최근 종가의 역사적·정규분포 백분위와, VIX÷VIX3M 이 1을 넘을 확률.',
     fn: (vix_daily) => {
-      const p = vx.prep(vix_daily);
+      const p = vx.prep(vix_daily, vx.win());
       if (!p.days.length || !p.ts.length) return [];
       const now = p.last, nowTs = p.lastTs;
       const backDays = p.ts.filter((d) => d.ratio > 1).length;
@@ -277,6 +322,7 @@
       const backNorm = vx.round(100 * (1 - vx.normCdf(1, p.rmean, p.rsd)), 1);
       return [{
         asof: now.date, vix: vx.round(now.vix, 2), n: p.days.length,
+        from: p.days[0].date, ts_from: p.ts[0].date, p68: vx.round(d3.quantileSorted(p.sorted, 0.68), 2),
         vix_pct: vx.round(100 * p.share(p.sorted, now.vix), 1),
         vix_pct_norm: vx.round(100 * vx.normCdf(now.vix, p.mean, p.sd), 1),
         vix_pct_logn: vx.round(100 * vx.normCdf(Math.log(now.vix), p.lmean, p.lsd), 1),
@@ -296,9 +342,9 @@
   dash.calc('vix_percentiles', {
     inputs: ['vix_daily'],
     title: 'VIX 백분위 기준점',
-    description: '1990년 이후 종가의 백분위 값과, 같은 평균·표준편차의 정규·로그정규분포가 주는 값.',
+    description: '선택한 기준 기간 종가의 백분위 값과, 같은 평균·표준편차의 정규·로그정규분포가 주는 값.',
     fn: (vix_daily) => {
-      const p = vx.prep(vix_daily);
+      const p = vx.prep(vix_daily, vx.win());
       if (!p.days.length) return [];
       return vx.PCTS.map((q) => ({
         pct: 'P' + q, p: q,
@@ -314,7 +360,7 @@
     title: 'VIX 수준별 초과 확률',
     description: 'VIX 종가가 각 수준 이상이었던 거래일 비율(%)과 정규·로그정규분포의 같은 확률.',
     fn: (vix_daily) => {
-      const p = vx.prep(vix_daily);
+      const p = vx.prep(vix_daily, vx.win());
       if (!p.days.length) return [];
       return [15, 20, 25, 30, 40, 50].map((level) => ({
         level,
@@ -330,7 +376,7 @@
     title: '기간구조 구간별 확률',
     description: 'VIX÷VIX3M 비율 구간에 머문 거래일 비율(%)과 정규분포 확률. now 는 최근 종가가 속한 구간.',
     fn: (vix_daily) => {
-      const p = vx.prep(vix_daily);
+      const p = vx.prep(vix_daily, vx.win());
       if (!p.ts.length) return [];
       const edges = [-Infinity, 0.85, 0.9, 0.95, 1, 1.05, 1.1, Infinity];
       const cdf = (x) => (x === Infinity ? 1 : x === -Infinity ? 0 : vx.normCdf(x, p.rmean, p.rsd));
@@ -350,9 +396,9 @@
   dash.calc('back_by_level', {
     inputs: ['vix_daily'],
     title: 'VIX 수준별 백워데이션 확률',
-    description: '전체 기간 백분위로 나눈 VIX 구간별로, 2009-09 이후 백워데이션이었던 거래일 비율(%).',
+    description: '선택한 기준 기간의 백분위로 나눈 VIX 구간별로, VIX3M 자료가 있는 날 중 백워데이션이었던 거래일 비율(%).',
     fn: (vix_daily) => {
-      const p = vx.prep(vix_daily);
+      const p = vx.prep(vix_daily, vx.win());
       if (!p.ts.length) return [];
       const cuts = [0, 25, 50, 75, 90, 95, 99, 100];
       const at = (q) => (q === 0 ? -Infinity : q === 100 ? Infinity : d3.quantileSorted(p.sorted, q / 100));
@@ -370,6 +416,34 @@
       });
     },
   });
+
+  dash.calc('p68_by_window', {
+    inputs: ['vix_daily'],
+    title: '기준 기간별 68백분위',
+    description: '기준 기간마다 VIX 종가의 중앙값, 68백분위, 로그정규분포의 68백분위, 최근 종가의 백분위(%). now 는 지금 선택한 기간.',
+    fn: (vix_daily) => {
+      const picked = vx.win();
+      return vx.WINDOWS.map((w) => {
+        const p = vx.prep(vix_daily, w.id);
+        if (!p.days.length) return null;
+        return {
+          window: w.label, from: p.days[0].date, days: p.days.length,
+          p50: vx.round(d3.quantileSorted(p.sorted, 0.5), 2),
+          p68: vx.round(d3.quantileSorted(p.sorted, 0.68), 2),
+          p68_logn: vx.round(Math.exp(p.lmean + p.lsd * vx.normInv(0.68)), 2),
+          now_pct: vx.round(100 * p.share(p.sorted, p.last.vix), 1),
+          now: w.id === picked,
+        };
+      }).filter(Boolean);
+    },
+  });
+
+  // ───── 기준 기간 선택 ─────
+  const syncWindow = () => document.querySelectorAll('#vx-window').forEach((sel) => {
+    if (document.activeElement !== sel) sel.value = win();
+  });
+  document.querySelectorAll('#vx-window').forEach((sel) => sel.addEventListener('change', () => dash.setParams({ window: sel.value })));
+  dash.onData(syncWindow);
 
   // ───── 그리기 도우미 ─────
   const root = document.querySelectorAll('.vx');
@@ -415,6 +489,7 @@
   [['vix', f2], ['vix_pct', f1], ['vix_pct_norm', f1], ['vix_pct_logn', f1], ['ratio', f3], ['ratio_pct', f1],
    ['ratio_pct_norm', f1], ['back_hist', f1], ['back_norm', f1], ['cont_hist', f1], ['cont_norm', f1],
    ['ratio_mean', f3], ['ratio_sd', f3], ['n_ts', fmtInt], ['back_days', fmtInt], ['asof', fs], ['state', fs],
+   ['from', fs], ['ts_from', fs], ['p68', f2],
   ].forEach(([field, fmt]) => textDraw('s-' + field, field, fmt));
 
   dash.draw('s-state-pill', (el) => {
@@ -433,15 +508,16 @@
     tr.selectAll('td').data((d) => cols.map((c) => c(d))).join('td').text((d) => d);
   });
   tableDraw('rows-percentiles', 'vix_percentiles', [(d) => d.pct, (d) => f2(d.actual), (d) => f2(d.normal), (d) => f2(d.lognormal)]);
+  tableDraw('rows-p68', 'p68_by_window', [(d) => d.window, (d) => d.from, (d) => fmtInt(d.days), (d) => f2(d.p50), (d) => f2(d.p68), (d) => f2(d.p68_logn), (d) => f1(d.now_pct)]);
   tableDraw('rows-zones', 'ratio_zones', [(d) => d.zone, (d) => d.state, (d) => fmtInt(d.days), (d) => f1(d.hist), (d) => f1(d.normal)]);
   tableDraw('rows-exceed', 'vix_exceed', [(d) => String(d.level), (d) => f2(d.hist), (d) => f2(d.normal), (d) => f2(d.lognormal)]);
 
   // ───── 1. 전체 추이 + 백분위 기준선 + 백워데이션 띠 ─────
   dash.draw('chart-history', (el) => {
-    const H = 430, S = stage(el, ['vix_daily', 'vix_percentiles'], H, '1990년 이후 VIX 일별 종가와 백분위 기준선, 백워데이션 구간');
+    const H = 430, S = stage(el, ['vix_daily', 'vix_percentiles'], H, '선택한 기간의 VIX 일별 종가와 백분위 기준선, 백워데이션 구간');
     if (!S) return;
-    const { svg, w, tip } = S, p = prep(dash.data('vix_daily').data);
-    const pcts = dash.data('vix_percentiles').data.filter((d) => d.p >= 10);
+    const { svg, w, tip } = S, p = prep(dash.data('vix_daily').data, win());
+    const pcts = dash.data('vix_percentiles').data.filter((d) => d.p >= 10 && d.p !== 75);
     const m = { t: 10, r: 66, b: 58, l: 30 }, plotB = H - m.b, stripY = plotB + 8, stripH = 12;
     const x = d3.scaleUtc().domain([p.days[0].t, p.last.t]).range([m.l, w - m.r]);
     const y = d3.scaleLog().domain([8.5, 90]).range([plotB, m.t]);
@@ -452,8 +528,10 @@
       g.append('line').attr('class', 'vx-grid').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y(v)).attr('y2', y(v));
       g.append('text').attr('x', m.l - 6).attr('y', y(v)).attr('dy', '0.32em').attr('text-anchor', 'end').text(v);
     });
-    const years = x.ticks(Math.max(3, Math.floor((w - m.l - m.r) / 80)));
-    years.forEach((t) => g.append('text').attr('x', x(t)).attr('y', H - 8).attr('text-anchor', 'middle').text(d3.utcFormat('%Y')(t)));
+    const ticks = x.ticks(Math.max(3, Math.floor((w - m.l - m.r) / 90)));
+    const fmtTick = d3.utcFormat(ticks.length > 1 && ticks[1] - ticks[0] < 360 * 864e5 ? '%Y-%m' : '%Y');
+    const every = Math.max(1, Math.ceil(ticks.length * 64 / (w - m.l - m.r)));
+    ticks.filter((t, i) => i % every === 0).forEach((t) => g.append('text').attr('x', x(t)).attr('y', H - 8).attr('text-anchor', 'middle').text(fmtTick(t)));
 
     pcts.forEach((d) => {
       g.append('line').attr('class', 'vx-ref').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y(d.actual)).attr('y2', y(d.actual));
@@ -475,7 +553,7 @@
     svg.append('line').attr('class', 'vx-axis').attr('x1', x(p.ts[0].t)).attr('x2', w - m.r).attr('y1', stripY + stripH).attr('y2', stripY + stripH);
     svg.append('g').selectAll('rect').data(runs).join('rect').attr('x', (d) => x(d.a)).attr('y', stripY)
       .attr('width', (d) => Math.max(1, x(d.b) - x(d.a))).attr('height', stripH).style('fill', C(1));
-    if (x(p.ts[0].t) - m.l > 110) svg.append('text').attr('x', m.l).attr('y', stripY + stripH - 2).text('VIX3M 자료 없음');
+    if (p.ts.length && x(p.ts[0].t) - m.l > 110) svg.append('text').attr('x', m.l).attr('y', stripY + stripH - 2).text('VIX3M 자료 없음');
 
     const hair = svg.append('line').attr('class', 'vx-axis').attr('y1', m.t).attr('y2', stripY + stripH).style('display', 'none');
     const dot = svg.append('circle').attr('r', 4).style('fill', C(0)).style('stroke', 'var(--color-panel)').attr('stroke-width', 2).style('display', 'none');
@@ -546,7 +624,7 @@
   dash.draw('chart-vix-hist', (el) => {
     const S = stage(el, ['vix_daily', 'vix_percentiles', 'stats'], 300, 'VIX 종가의 실제 분포와 정규분포, 로그정규분포 비교');
     if (!S) return;
-    const p = prep(dash.data('vix_daily').data), n = p.days.length;
+    const p = prep(dash.data('vix_daily').data, win()), n = p.days.length;
     const lo = Math.floor(p.sorted[0]), hi = Math.ceil(p.sorted[n - 1] + 1e-9);
     const counts = new Array(hi - lo).fill(0);
     p.days.forEach((d) => counts[Math.min(hi - lo - 1, Math.floor(d.vix - lo))]++);
@@ -568,7 +646,7 @@
   dash.draw('chart-ratio-hist', (el) => {
     const S = stage(el, ['vix_daily', 'stats'], 300, 'VIX÷VIX3M 비율의 분포. 1 미만은 콘탱고, 1 초과는 백워데이션');
     if (!S) return;
-    const p = prep(dash.data('vix_daily').data), n = p.ts.length, step = 0.02;
+    const p = prep(dash.data('vix_daily').data, win()), n = p.ts.length, step = 0.02;
     const k0 = Math.floor(p.rsorted[0] / step + 1e-9), k1 = Math.floor(p.rsorted[n - 1] / step + 1e-9) + 1;
     const counts = new Array(k1 - k0).fill(0);
     // 구간은 (아래, 위] — 표와 같은 기준으로 1.00 은 콘탱고 쪽에 들어간다
